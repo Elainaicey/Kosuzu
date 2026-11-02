@@ -189,7 +189,7 @@ function createKosuzuGroups(proxies, options) {
   ]);
   const groups = [
     createKosuzuSelect("选择代理", ["DIRECT", ...landingExit, ...regionNames], "Proxy"),
-    createKosuzuSelect("备选代理", ["DIRECT", ...allNames], "Available_1"),
+    createKosuzuSelect("备选代理", ["选择代理", "DIRECT", ...allNames], "Available_1"),
     createKosuzuSelect("Final", [...primaryExits, "DIRECT", ...regionNames, ...landingExit], "Final"),
     ...regions.filter((group) => commonNames.has(group.name)),
     ...KOSUZU_SERVICES.map(([name, icon, preferred]) =>
