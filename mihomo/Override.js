@@ -29,8 +29,7 @@ function main(config) {
     names.add(node.name);
   }
   const options = createKosuzuOptions();
-  const hasTailscale = config.proxies.some((node) => node.type === "tailscale");
-  const runtime = createKosuzuRuntime(options, hasTailscale);
+  const runtime = createKosuzuRuntime(options);
   const groups = createKosuzuGroups(config.proxies, options);
   validateKosuzuReferences(config.proxies, groups);
   return {
@@ -47,7 +46,7 @@ function main(config) {
     },
     "proxy-groups": groups,
     "rule-providers": createKosuzuProviders(),
-    rules: createKosuzuRules(options, hasTailscale),
+    rules: createKosuzuRules(options),
     dns: createCustomDns(),
   };
 }
@@ -118,35 +117,43 @@ function createCustomDns() {
 // 策略组与分流规则
 // -----------------------------------------------------------------------------
 
-/** 最终策略组与分流规则：直接生成需要的内容。 */
+const MACOSICONS = "https://s3-new.macosicons.com/macosicons/parse";
+const KOSUZU_GROUP_ICONS = {
+  选择代理: `${MACOSICONS}/low_res_Safari_jSdMBl5Jaq-e054a8a252.png`,
+  备选代理: `${MACOSICONS}/low_res_Launchpad_Rocket_Nb2vTlVwd1-b1ed3986b2.png`,
+  Final: `${MACOSICONS}/low_res_Shortcuts_macOS_Golden_Gate_EFcuOlq7SI-663f3df8ec.png`,
+  广告拦截: `${MACOSICONS}/low_res_Adguard_xB2xGTVhUv-00c25569b7.png`,
+  GLOBAL: `${MACOSICONS}/low_res_Maps_oSRZz1fudH-7d2a1230e7.png`,
+};
+
 const KOSUZU_SERVICES = [
-  // 经常切换出口的 AI 与影音。
-  ["AI服务", "ChatGPT"],
-  ["Emby服", "Emby"],
-  ["Netflix", "Netflix"],
-  ["Youtube", "YouTube"],
-  ["巴哈姆特", "Bahamut", "台湾节点"],
-  ["Twitch", "Twitch"],
-  ["Spotify", "Spotify"],
+  // AI 与影音。
+  ["GPT", "low_res_Codex_Dark_qCGNa5ETAn-98f9897f88.png"],
+  ["Claude", "low_res_Claude_GipZf507TC-77469d8015.png"],
+  ["Gemini", "low_res_Gemini_G6cCja9fem-420cfe934a.png"],
+  ["Emby服", "low_res_Emby_Nrpwn09bSv-bfce3226bc.png"],
+  ["Youtube", "low_res_YouTube_VnDNflASuV-1ebde983a6.png"],
+  ["Twitch", "low_res_twitch_xd9T50I0Bi-6db911563b.png"],
+  ["Spotify", "low_res_Spotify_KqWJyVq6fL-adc422ff79.png"],
 
   // 社交与通信。
-  ["Telegram", "Telegram"],
-  ["Discord", "Discord"],
-  ["Meta", "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/meta.png"],
-  ["Twitter", "Twitter"],
-  ["TikTok", "TikTok"],
+  ["Telegram", "low_res_Telegram_dQqA49CHzl-77461e3cc0.png"],
+  ["Discord", "low_res_Discord__Golden_Gate__qUOgzDgMRD-58be057327.png"],
+  ["Meta", "Meta_Remote_Desktop_jx8TR2FFRy_lowResPng-59890628ca.png"],
+  ["X", "low_res_X_P2QIHEpuxi-dda4fd94f3.png"],
+  ["TikTok", "low_res_TikTok_OQEz88mQL1-14537b8b1b.png"],
 
   // 游戏、开发与厂商服务。
-  ["游戏平台", "Game"],
-  ["Xbox", "Xbox"],
-  ["Github", "GitHub"],
-  ["谷歌服务", "Google"],
-  ["微软服务", "Microsoft", "DIRECT"],
-  ["苹果服务", "Apple", "DIRECT"],
+  ["Steam", "low_res_Steam_GItfab6TvC-1d51f6ecce.png"],
+  ["Xbox", "low_res_Xbox_hozifntill-1e6d29e989.png"],
+  ["Github", "low_res_GitHub_gHBECGBp5d-d0a9f8abd1.png"],
+  ["谷歌服务", "low_res_Google_5ShHbQvlee-70b627f26e.png"],
+  ["微软服务", "Microsoft_Copilot_V2_DUuZJwbMPq_lowResPng-ce119060b0.png", "DIRECT"],
+  ["苹果服务", "Apple_E84tiuEORn_lowResPng-8295d5de2a.png", "DIRECT"],
 
   // 支付与加密货币。
-  ["PayPal", "PayPal"],
-  ["加密货币", "Cryptocurrency_1"],
+  ["PayPal", "low_res_PayPal_viXaYuAhQk-2e3bd44279.png"],
+  ["加密货币", "Binance_WFSG58iXcc_lowResPng-a747e57e01.png"],
 ];
 
 function kosuzuUnique(items) {
@@ -188,15 +195,27 @@ function createKosuzuGroups(proxies, options) {
     "韩国节点",
   ]);
   const groups = [
-    createKosuzuSelect("选择代理", ["DIRECT", ...landingExit, ...regionNames], "Proxy"),
-    createKosuzuSelect("备选代理", ["选择代理", "DIRECT", ...allNames], "Available_1"),
-    createKosuzuSelect("Final", [...primaryExits, "DIRECT", ...regionNames, ...landingExit], "Final"),
+    createKosuzuSelect(
+      "选择代理",
+      ["DIRECT", ...landingExit, ...regionNames],
+      KOSUZU_GROUP_ICONS.选择代理,
+    ),
+    createKosuzuSelect(
+      "备选代理",
+      ["选择代理", "DIRECT", ...allNames],
+      KOSUZU_GROUP_ICONS.备选代理,
+    ),
+    createKosuzuSelect(
+      "Final",
+      [...primaryExits, "DIRECT", ...regionNames, ...landingExit],
+      KOSUZU_GROUP_ICONS.Final,
+    ),
     ...regions.filter((group) => commonNames.has(group.name)),
     ...KOSUZU_SERVICES.map(([name, icon, preferred]) =>
       createKosuzuSelect(
         name,
-        exits.includes(preferred) ? [...primaryExits, preferred, ...exits] : exits,
-        icon,
+        preferred ? [...primaryExits, preferred, ...exits] : exits,
+        `${MACOSICONS}/${icon}`,
       ),
     ),
     ...regions.filter((group) => !commonNames.has(group.name)),
@@ -216,20 +235,18 @@ function createKosuzuGroups(proxies, options) {
       ),
     );
   }
-  const tailscaleNodes = proxies.filter((node) => node.type === "tailscale");
-  if (tailscaleNodes.length) {
-    groups.push(
-      createKosuzuSelect(
-        "Tailscale",
-        tailscaleNodes.map((node) => node.name),
-        "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@main/icons/Tailscale.png",
-      ),
-    );
-  }
-  groups.push(createKosuzuSelect("广告拦截", ["REJECT", "REJECT-DROP", "DIRECT"], "AdBlack"));
   groups.push(
-    createKosuzuSelect("GLOBAL", [...groups.map((group) => group.name), "DIRECT"], "Global"),
+    createKosuzuSelect(
+      "广告拦截",
+      ["REJECT", "REJECT-DROP", "DIRECT"],
+      KOSUZU_GROUP_ICONS.广告拦截,
+    ),
   );
+  groups.push(createKosuzuSelect(
+    "GLOBAL",
+    [...groups.map((group) => group.name), "DIRECT"],
+    KOSUZU_GROUP_ICONS.GLOBAL,
+  ));
   return groups;
 }
 
@@ -331,55 +348,55 @@ function createKosuzuProviders() {
   };
 }
 
-function createKosuzuRules(options, hasTailscale) {
+function createKosuzuRules(options) {
   return [
     ...(!options.quic ? ["AND,((DST-PORT,443),(NETWORK,UDP)),REJECT"] : []),
-    ...(hasTailscale
-      ? [
-          "IP-CIDR,100.64.0.0/10,Tailscale,no-resolve",
-          "IP-CIDR,fd7a:115c:a1e0::/48,Tailscale,no-resolve",
-          "DOMAIN-SUFFIX,ts.net,Tailscale",
-        ]
-      : []),
     "GEOIP,private,DIRECT,no-resolve",
     "RULE-SET,ADBlock,广告拦截",
     "RULE-SET,AdditionalFilter,广告拦截",
 
-    // 明确的服务规则优先匹配；没有独立策略组的域名直接指定出口。
+    // AI 专属域名先于厂商、GitHub、Meta、X 等宽泛规则。
+    "GEOSITE,openai,GPT",
+    "GEOSITE,anthropic,Claude",
+    // 独立匹配上游尚未覆盖的 Gemini iOS 连接域名。
+    "DOMAIN,webchannel-robinfrontend-pa.googleapis.com,Gemini",
+    "GEOSITE,google-gemini,Gemini",
+    "GEOSITE,category-ai-!cn,选择代理",
+    "RULE-SET,SUPPLEMENT_Emby,Emby服",
+
+    // 国内 Steam CDN 与已有 Steam 修正规则优先直连。
+    "RULE-SET,SteamFix,DIRECT",
+    "GEOSITE,steam@cn,DIRECT",
+    "GEOSITE,steam,Steam",
+
+    // 明确的服务规则优先匹配。
     "RULE-SET,SogouInput,DIRECT",
     "DOMAIN-SUFFIX,truthsocial.com,选择代理",
     "GEOSITE,paypal,PayPal",
     "GEOSITE,meta,Meta",
     "GEOSITE,discord,Discord",
-    "RULE-SET,SteamFix,DIRECT",
-    "GEOSITE,category-games@cn,DIRECT",
     "GEOSITE,category-cryptocurrency,加密货币",
-    "GEOSITE,category-finance,选择代理",
-    "GEOSITE,category-ai-!cn,AI服务",
     "GEOSITE,bilibili,DIRECT",
     "GEOSITE,youtube,Youtube",
     "GEOSITE,telegram,Telegram",
     "GEOIP,telegram,Telegram,no-resolve",
     "GEOSITE,xbox,Xbox",
-    "GEOSITE,category-games,游戏平台",
     "GEOSITE,github,Github",
-    "GEOSITE,netflix,Netflix",
     "GEOSITE,twitch,Twitch",
-    "GEOIP,netflix,Netflix,no-resolve",
     "GEOSITE,spotify,Spotify",
-    "GEOSITE,bahamut,巴哈姆特",
     "GEOSITE,pikpak,选择代理",
-    "GEOSITE,twitter,Twitter",
+    "GEOSITE,twitter,X",
     "RULE-SET,Weibo,DIRECT",
     "RULE-SET,EHentai,选择代理",
     "RULE-SET,TikTok,TikTok",
+    "GEOSITE,tiktok,TikTok",
+    "GEOSITE,category-finance,选择代理",
     "RULE-SET,GoogleFCM,DIRECT",
     "GEOSITE,google-play@cn,DIRECT",
     "GEOSITE,microsoft@cn,DIRECT",
     "GEOSITE,apple,苹果服务",
     "GEOSITE,microsoft,微软服务",
     "GEOSITE,google,谷歌服务",
-    "RULE-SET,SUPPLEMENT_Emby,Emby服",
     "RULE-SET,SUPPLEMENT_EmbyIP,Emby服,no-resolve",
 
     // CDN 与最后的兜底规则。
@@ -395,6 +412,27 @@ function createKosuzuRules(options, hasTailscale) {
 // -----------------------------------------------------------------------------
 // 国家与地区识别
 // -----------------------------------------------------------------------------
+
+// Flaticon 的 Country Flags（Flags Rounded）。未核实的地区使用同为圆形的 Circle Flags。
+// prettier-ignore
+const KOSUZU_FLAG_IDS = {
+  AM: 197516, AR: 197573, AT: 197447, AU: 197507, BD: 202975, BE: 197583,
+  BG: 197502, BR: 197386, CA: 197430, CH: 197540, CL: 197586, CN: 197375,
+  CZ: 197576, DE: 197571, DK: 197565, EG: 197558, ES: 197593, FI: 197585,
+  FR: 197560, GB: 197374, GR: 197566, HK: 197570, HU: 197584, ID: 197559,
+  IE: 197567, IL: 197577, IN: 197419, IS: 197596, IT: 197626, JP: 197604,
+  KR: 197582, KZ: 197603, MX: 197397, MY: 197581, NL: 197441, NO: 197579,
+  NZ: 197589, PH: 197561, PL: 197529, PT: 197463, RO: 197587, RU: 197408,
+  SE: 197564, SG: 197496, TH: 197452, TR: 197518, TW: 203023, UA: 197572,
+  US: 197484, VN: 197473, ZA: 197562,
+};
+
+function kosuzuRegionIcon(code) {
+  const id = KOSUZU_FLAG_IDS[code];
+  return id
+    ? `https://cdn-icons-png.flaticon.com/128/${Math.floor(id / 1000)}/${id}.png`
+    : `https://circle-flags.cdn.skk.moe/flags/${code.toLowerCase()}.svg`;
+}
 
 /** 国家与地区识别：旗帜优先，其次完整名称/城市，最后独立国家代码。 */
 // prettier-ignore
@@ -543,7 +581,7 @@ function createKosuzuRegionGroups(nodes, options) {
       createKosuzuSelect(
         `${name}节点`,
         proxies,
-        `https://flagcdn.com/w80/${code.toLowerCase()}.png`,
+        kosuzuRegionIcon(code),
       ),
     ];
   });
@@ -579,7 +617,7 @@ function createKosuzuOptions() {
   };
 }
 
-function createKosuzuRuntime(options, hasTailscale) {
+function createKosuzuRuntime(options) {
   const geoBase = "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release";
   return {
     ...(options.full
@@ -625,9 +663,7 @@ function createKosuzuRuntime(options, hasTailscale) {
       enable: options.tun,
       stack: "gvisor",
       device: "mihomo",
-      "route-exclude-address": hasTailscale
-        ? ["192.168.0.0/16"]
-        : ["100.64.0.0/10", "fd7a:115c:a1e0::/48", "192.168.0.0/16"],
+      "route-exclude-address": ["100.64.0.0/10", "fd7a:115c:a1e0::/48", "192.168.0.0/16"],
       "dns-hijack": ["any:53"],
       mtu: 1500,
     },

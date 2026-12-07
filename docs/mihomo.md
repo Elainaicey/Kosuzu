@@ -22,17 +22,19 @@ Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将�
 
 | 用途 | 顺序 |
 | --- | --- |
-| AI、影音 | AI服务、Emby服、Netflix、Youtube、巴哈姆特、Twitch、Spotify |
-| 社交 | Telegram、Discord、Meta、Twitter、TikTok |
-| 游戏 | 游戏平台、Xbox |
+| AI、影音 | GPT、Claude、Gemini、Emby服、Youtube、Twitch、Spotify |
+| 社交 | Telegram、Discord、Meta、X、TikTok |
+| 游戏 | Steam、Xbox |
 | 开发与厂商 | Github、谷歌服务、微软服务、苹果服务 |
 | 支付 | PayPal、加密货币 |
 
-其他地区优先排列英国、德国、荷兰、加拿大、法国、澳大利亚；辅助组放在最后。Meta 使用 [Dashboard Icons 的 Meta 图标](https://github.com/homarr-labs/dashboard-icons/blob/main/png/meta.png)。
+其他地区优先排列英国、德国、荷兰、加拿大、法国、澳大利亚，辅助组放在最后。
+
+主策略组、服务组、广告拦截和 GLOBAL 使用 [macOSicons](https://macosicons.com/) 的指定图标。地区组优先使用 Magnific（原 Freepik）在 Flaticon 发布的圆形国旗 [Country Flags · Rounded](https://www.flaticon.com/packs/countrys-flags)，台湾、孟加拉国采用同系列的 [Country Flags](https://www.flaticon.com/packs/country-flags)，其余未能核实原图包条目的地区使用 [HatScripts Circle Flags](https://circle-flags.cdn.skk.moe/)。
 
 「选择代理」以 DIRECT 开头，后面为可用的落地组和国家组，不包含「备选代理」。「备选代理」依次以「选择代理 → DIRECT」开头，后面为订阅中的全部节点。Final 的前三项固定为「选择代理 → 备选代理 → DIRECT」，后面为所有显示的国家组和可用的落地组，不直接列出单个节点。国家组中直接列出对应节点，允许逐个选择。
 
-服务策略组的候选项前两位固定为「选择代理 → 备选代理」。服务原有的优先出口（例如巴哈姆特的台湾节点）排在这两项之后。
+服务策略组的候选项前两位固定为「选择代理 → 备选代理」。微软服务和苹果服务的第三项为 DIRECT。Netflix、巴哈姆特和 Tailscale 已移除专用组及专用分流，相关流量按其余规则匹配。
 
 不生成自动测速、负载均衡、故障转移或低倍率分组。旧链接中的 `grouptype`、`loadbalance`、`regex` 不再控制组的行为。
 
@@ -42,12 +44,14 @@ Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将�
 
 | 规则用途 | 去向 |
 | --- | --- |
-| 静态资源、金融、Truth Social、PikPak、E-Hentai | 选择代理 |
+| 其他海外 AI、静态资源、金融、Truth Social、PikPak、E-Hentai | 选择代理 |
 | 哔哩哔哩、微博、搜狗输入法 | DIRECT |
 
-PayPal、Meta、Discord、游戏平台使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 中的分类。游戏平台包含 Steam、Epic、EA、育碧等域名；SteamFix 和 `category-games@cn` 优先直连，Xbox 仍由独立策略组控制。域名分流不等同于游戏加速器。
+GPT、Claude 和 Gemini 分别使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `openai`、`anthropic`、`google-gemini`，排在其他 AI 以及 Google 等通用规则之前。另为 Gemini iOS 补充 `webchannel-robinfrontend-pa.googleapis.com`。Google 登录等通用域名仍走原有规则。
 
-具体业务优先于静态 CDN，CDN 位于 GFWList 之前。所有下载的规则集均有对应分流规则。
+Steam 国内 CDN（`steam@cn`）和上游 `SteamFix` 优先走 DIRECT，其余 `steam` 域名进入 Steam 组。Xbox 使用独立规则。域名分流不等同于游戏加速器。
+
+Emby 域名优先于厂商及通用 CDN 规则，IP 规则仍区分域名与地址并保持 `no-resolve`。TikTok 同时使用 `powerfullz/override-rules` 的补充规则和 GeoSite 的 `tiktok` 分类。具体业务优先于静态 CDN，CDN 位于 GFWList 之前。
 
 实际引用的规则来源如下，表中未列出的库没有直接接入：
 
@@ -87,7 +91,7 @@ https://raw.githubusercontent.com/Elainaicey/Kosuzu/main/mihomo/Override.js#thre
 | 内容 | 修改位置 |
 | --- | --- |
 | DNS | `createCustomDns()` |
-| 服务组与图标 | `KOSUZU_SERVICES` |
+| 策略组图标 | `KOSUZU_GROUP_ICONS`、`KOSUZU_SERVICES`、`KOSUZU_FLAG_IDS` |
 | 策略组候选与顺序 | `createKosuzuGroups()` |
 | 分流规则与规则源 | `createKosuzuRules()`、`createKosuzuProviders()` |
 | 国家识别与顺序 | `KOSUZU_REGIONS`、`KOSUZU_REGION_ORDER` |
