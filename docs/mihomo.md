@@ -52,12 +52,7 @@ node mihomo/build-hd-icons.mjs
 
 ## 分流与 DNS
 
-移除独立策略组后，仍有用的域名规则直接指定出口：
-
-| 规则用途 | 去向 |
-| --- | --- |
-| 其他海外 AI、静态资源、金融、Truth Social、PikPak、E-Hentai | 选择代理 |
-| 哔哩哔哩、微博、搜狗输入法 | DIRECT |
+其他海外 AI、静态资源、金融、Truth Social、PikPak 和 E-Hentai 使用「选择代理」。哔哩哔哩、微博、搜狗输入法不再单列直连规则，按其他规则正常匹配；未命中前置规则、目的 IP 属于中国大陆的连接仍直连。
 
 GPT 和 Claude 分别使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `openai` 和 `anthropic` 独立分流。Gemini 不再单设策略组，`google-gemini` 和 iOS 补充域名 `webchannel-robinfrontend-pa.googleapis.com` 都进入「选择代理」，先于通用 Google 规则。Google 登录等通用域名仍走「谷歌服务」。
 
@@ -70,8 +65,8 @@ Emby 域名优先于厂商及通用 CDN 规则，IP 规则仍区分域名与地�
 | 来源 | 使用内容 |
 | --- | --- |
 | MetaCubeX/meta-rules-dat | GeoSite、GeoIP：服务分类、GFW 域名、国内与私有 IP；DNS 的国内域名分类 |
-| powerfullz/override-rules | TikTok、EHentai、Weibo、SteamFix、FCM、AdditionalFilter、AdditionalCDNResources |
-| SukkaW/Surge | Clash 格式的搜狗输入法、域名 CDN、非 IP CDN 规则 |
+| powerfullz/override-rules | TikTok、EHentai、SteamFix、FCM、AdditionalFilter、AdditionalCDNResources |
+| SukkaW/Surge | Clash 格式的域名 CDN、非 IP CDN 规则 |
 | 666OS/rules | Emby 域名与 IP 规则 |
 | 217heidai/adblockfilters | `dist` 发布分支的 Mihomo Lite MRS 广告过滤 |
 
