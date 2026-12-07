@@ -118,19 +118,25 @@ function createCustomDns() {
 // -----------------------------------------------------------------------------
 
 const MACOSICONS = "https://s3-new.macosicons.com/macosicons/parse";
+// 自用高清构建在这里嵌入原始 ICNS 的 PNG 图层；远程版继续引用上游预览。
+const KOSUZU_MACOS_ICON_DATA = null;
+
+function kosuzuMacIcon(filename) {
+  return KOSUZU_MACOS_ICON_DATA?.[filename] ?? `${MACOSICONS}/${filename}`;
+}
+
 const KOSUZU_GROUP_ICONS = {
-  选择代理: `${MACOSICONS}/low_res_Safari_jSdMBl5Jaq-e054a8a252.png`,
-  备选代理: `${MACOSICONS}/low_res_Launchpad_Rocket_Nb2vTlVwd1-b1ed3986b2.png`,
-  Final: `${MACOSICONS}/low_res_Shortcuts_macOS_Golden_Gate_EFcuOlq7SI-663f3df8ec.png`,
-  广告拦截: `${MACOSICONS}/low_res_Adguard_xB2xGTVhUv-00c25569b7.png`,
-  GLOBAL: `${MACOSICONS}/low_res_Maps_oSRZz1fudH-7d2a1230e7.png`,
+  选择代理: "low_res_Safari_jSdMBl5Jaq-e054a8a252.png",
+  备选代理: "low_res_Launchpad_Rocket_Nb2vTlVwd1-b1ed3986b2.png",
+  Final: "low_res_Shortcuts_macOS_Golden_Gate_EFcuOlq7SI-663f3df8ec.png",
+  广告拦截: "low_res_Adguard_xB2xGTVhUv-00c25569b7.png",
+  GLOBAL: "low_res_Maps_oSRZz1fudH-7d2a1230e7.png",
 };
 
 const KOSUZU_SERVICES = [
   // AI 与影音。
-  ["GPT", "low_res_Codex_Dark_qCGNa5ETAn-98f9897f88.png"],
+  ["GPT", "Chat_GPT_xmkam6quTC_lowResPng-6ae3d4679c.png"],
   ["Claude", "low_res_Claude_GipZf507TC-77469d8015.png"],
-  ["Gemini", "low_res_Gemini_G6cCja9fem-420cfe934a.png"],
   ["Emby服", "low_res_Emby_Nrpwn09bSv-bfce3226bc.png"],
   ["Youtube", "low_res_YouTube_VnDNflASuV-1ebde983a6.png"],
   ["Twitch", "low_res_twitch_xd9T50I0Bi-6db911563b.png"],
@@ -168,7 +174,7 @@ function createKosuzuSelect(name, proxies, icon) {
     proxies: candidates.length ? candidates : ["DIRECT"],
     ...(icon
       ? {
-          icon: icon.startsWith("https://")
+          icon: icon.startsWith("https://") || icon.startsWith("data:image/png;base64,")
             ? icon
             : `https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/${icon}.png`,
         }
@@ -198,24 +204,24 @@ function createKosuzuGroups(proxies, options) {
     createKosuzuSelect(
       "选择代理",
       ["DIRECT", ...landingExit, ...regionNames],
-      KOSUZU_GROUP_ICONS.选择代理,
+      kosuzuMacIcon(KOSUZU_GROUP_ICONS.选择代理),
     ),
     createKosuzuSelect(
       "备选代理",
       ["选择代理", "DIRECT", ...allNames],
-      KOSUZU_GROUP_ICONS.备选代理,
+      kosuzuMacIcon(KOSUZU_GROUP_ICONS.备选代理),
     ),
     createKosuzuSelect(
       "Final",
       [...primaryExits, "DIRECT", ...regionNames, ...landingExit],
-      KOSUZU_GROUP_ICONS.Final,
+      kosuzuMacIcon(KOSUZU_GROUP_ICONS.Final),
     ),
     ...regions.filter((group) => commonNames.has(group.name)),
     ...KOSUZU_SERVICES.map(([name, icon, preferred]) =>
       createKosuzuSelect(
         name,
         preferred ? [...primaryExits, preferred, ...exits] : exits,
-        `${MACOSICONS}/${icon}`,
+        kosuzuMacIcon(icon),
       ),
     ),
     ...regions.filter((group) => !commonNames.has(group.name)),
@@ -239,13 +245,13 @@ function createKosuzuGroups(proxies, options) {
     createKosuzuSelect(
       "广告拦截",
       ["REJECT", "REJECT-DROP", "DIRECT"],
-      KOSUZU_GROUP_ICONS.广告拦截,
+      kosuzuMacIcon(KOSUZU_GROUP_ICONS.广告拦截),
     ),
   );
   groups.push(createKosuzuSelect(
     "GLOBAL",
     [...groups.map((group) => group.name), "DIRECT"],
-    KOSUZU_GROUP_ICONS.GLOBAL,
+    kosuzuMacIcon(KOSUZU_GROUP_ICONS.GLOBAL),
   ));
   return groups;
 }
@@ -358,9 +364,9 @@ function createKosuzuRules(options) {
     // AI 专属域名先于厂商、GitHub、Meta、X 等宽泛规则。
     "GEOSITE,openai,GPT",
     "GEOSITE,anthropic,Claude",
-    // 独立匹配上游尚未覆盖的 Gemini iOS 连接域名。
-    "DOMAIN,webchannel-robinfrontend-pa.googleapis.com,Gemini",
-    "GEOSITE,google-gemini,Gemini",
+    // Gemini 与其他海外 AI 共用「选择代理」，先于通用 Google 分类。
+    "DOMAIN,webchannel-robinfrontend-pa.googleapis.com,选择代理",
+    "GEOSITE,google-gemini,选择代理",
     "GEOSITE,category-ai-!cn,选择代理",
     "RULE-SET,SUPPLEMENT_Emby,Emby服",
 
@@ -413,25 +419,25 @@ function createKosuzuRules(options) {
 // 国家与地区识别
 // -----------------------------------------------------------------------------
 
-// Flaticon 的 Country Flags（Flags Rounded）。未核实的地区使用同为圆形的 Circle Flags。
+// Flaticon 的 Country Flags · Rounded。只收录已确认无外框的圆形旗帜。
 // prettier-ignore
 const KOSUZU_FLAG_IDS = {
-  AM: 197516, AR: 197573, AT: 197447, AU: 197507, BD: 202975, BE: 197583,
+  AM: 197516, AR: 197573, AT: 197447, AU: 197507, BE: 197583,
   BG: 197502, BR: 197386, CA: 197430, CH: 197540, CL: 197586, CN: 197375,
   CZ: 197576, DE: 197571, DK: 197565, EG: 197558, ES: 197593, FI: 197585,
   FR: 197560, GB: 197374, GR: 197566, HK: 197570, HU: 197584, ID: 197559,
   IE: 197567, IL: 197577, IN: 197419, IS: 197596, IT: 197626, JP: 197604,
   KR: 197582, KZ: 197603, MX: 197397, MY: 197581, NL: 197441, NO: 197579,
   NZ: 197589, PH: 197561, PL: 197529, PT: 197463, RO: 197587, RU: 197408,
-  SE: 197564, SG: 197496, TH: 197452, TR: 197518, TW: 203023, UA: 197572,
+  SE: 197564, SG: 197496, TH: 197452, TR: 197518, UA: 197572,
   US: 197484, VN: 197473, ZA: 197562,
 };
 
 function kosuzuRegionIcon(code) {
   const id = KOSUZU_FLAG_IDS[code];
   return id
-    ? `https://cdn-icons-png.flaticon.com/128/${Math.floor(id / 1000)}/${id}.png`
-    : `https://circle-flags.cdn.skk.moe/flags/${code.toLowerCase()}.svg`;
+    ? `https://cdn-icons-png.flaticon.com/512/${Math.floor(id / 1000)}/${id}.png`
+    : `https://toolsflare.com/images/flag-cdn/circle/original/${code.toLowerCase()}/512.png`;
 }
 
 /** 国家与地区识别：旗帜优先，其次完整名称/城市，最后独立国家代码。 */

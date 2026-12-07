@@ -31,13 +31,14 @@ Kosuzu/
 │   └── substore.md
 ├── mihomo/                  # Mihomo 配置覆写
 │   ├── Override.js
+│   ├── build-hd-icons.mjs   # 可选：生成个人使用的 1024px 覆写
 │   └── LICENSE              # 基础规则的来源许可证
 └── substore/                # Sub-Store 节点处理
     ├── CloudRename.js
     └── NodeRename.js
 ```
 
-三个脚本均可直接使用，分别在对应文件内维护，无需源码目录、构建脚本或依赖安装。
+三个主脚本均可直接使用，无需构建或安装依赖。需要 1024px macOSicons 图标时，可生成[自用高清覆写](./docs/mihomo.md#自用-1024px-图标)。
 
 ## 更新覆写
 

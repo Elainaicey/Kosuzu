@@ -22,7 +22,7 @@ Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将�
 
 | 用途 | 顺序 |
 | --- | --- |
-| AI、影音 | GPT、Claude、Gemini、Emby服、Youtube、Twitch、Spotify |
+| AI、影音 | GPT、Claude、Emby服、Youtube、Twitch、Spotify |
 | 社交 | Telegram、Discord、Meta、X、TikTok |
 | 游戏 | Steam、Xbox |
 | 开发与厂商 | Github、谷歌服务、微软服务、苹果服务 |
@@ -30,13 +30,25 @@ Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将�
 
 其他地区优先排列英国、德国、荷兰、加拿大、法国、澳大利亚，辅助组放在最后。
 
-主策略组、服务组、广告拦截和 GLOBAL 使用 [macOSicons](https://macosicons.com/) 的指定图标。地区组优先使用 Magnific（原 Freepik）在 Flaticon 发布的圆形国旗 [Country Flags · Rounded](https://www.flaticon.com/packs/countrys-flags)，台湾、孟加拉国采用同系列的 [Country Flags](https://www.flaticon.com/packs/country-flags)，其余未能核实原图包条目的地区使用 [HatScripts Circle Flags](https://circle-flags.cdn.skk.moe/)。
+主策略组、服务组、广告拦截和 GLOBAL 使用 [macOSicons](https://macosicons.com/) 的指定款式。GPT 使用 [dima 的 Chat GPT 图标](https://macosicons.com/icon/chat-gpt-xmkam6quTC)。远程版引用上游的 256×256 PNG 预览，仓库不重新发布第三方原图。
+
+地区组图标统一使用 512×512 的纯圆形透明 PNG。优先保留 Magnific（原 Freepik）在 Flaticon 发布的 [Country Flags · Rounded](https://www.flaticon.com/packs/countrys-flags)；台湾、孟加拉国等原图包缺少匹配样式的地区，使用 [ToolsFlare Flag CDN](https://toolsflare.com/flag-cdn) 的圆形原色版。
 
 「选择代理」以 DIRECT 开头，后面为可用的落地组和国家组，不包含「备选代理」。「备选代理」依次以「选择代理 → DIRECT」开头，后面为订阅中的全部节点。Final 的前三项固定为「选择代理 → 备选代理 → DIRECT」，后面为所有显示的国家组和可用的落地组，不直接列出单个节点。国家组中直接列出对应节点，允许逐个选择。
 
 服务策略组的候选项前两位固定为「选择代理 → 备选代理」。微软服务和苹果服务的第三项为 DIRECT。Netflix、巴哈姆特和 Tailscale 已移除专用组及专用分流，相关流量按其余规则匹配。
 
 不生成自动测速、负载均衡、故障转移或低倍率分组。旧链接中的 `grouptype`、`loadbalance`、`regex` 不再控制组的行为。
+
+### 自用 1024px 图标
+
+使用 Node.js 22 或更新版本，在仓库根目录执行：
+
+```bash
+node mihomo/build-hd-icons.mjs
+```
+
+生成的 `mihomo/Override.hd.local.js` 嵌入全部 24 张 macOSicons 图标的原始 **1024×1024 PNG** 图层，不放大预览，也不使用 iOS 版本。把它作为本地 JS 覆写导入并重新应用订阅；不要同时绑定远程版。内嵌原图会增加本地配置大小，仅用于个人，不要提交或公开分发。更新覆写后可加 `--force` 重新生成。素材权利见 [macOSicons 使用条款](https://macosicons.com/terms)。
 
 ## 分流与 DNS
 
@@ -47,7 +59,7 @@ Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将�
 | 其他海外 AI、静态资源、金融、Truth Social、PikPak、E-Hentai | 选择代理 |
 | 哔哩哔哩、微博、搜狗输入法 | DIRECT |
 
-GPT、Claude 和 Gemini 分别使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `openai`、`anthropic`、`google-gemini`，排在其他 AI 以及 Google 等通用规则之前。另为 Gemini iOS 补充 `webchannel-robinfrontend-pa.googleapis.com`。Google 登录等通用域名仍走原有规则。
+GPT 和 Claude 分别使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 `openai` 和 `anthropic` 独立分流。Gemini 不再单设策略组，`google-gemini` 和 iOS 补充域名 `webchannel-robinfrontend-pa.googleapis.com` 都进入「选择代理」，先于通用 Google 规则。Google 登录等通用域名仍走「谷歌服务」。
 
 Steam 国内 CDN（`steam@cn`）和上游 `SteamFix` 优先走 DIRECT，其余 `steam` 域名进入 Steam 组。Xbox 使用独立规则。域名分流不等同于游戏加速器。
 
@@ -91,7 +103,7 @@ https://raw.githubusercontent.com/Elainaicey/Kosuzu/main/mihomo/Override.js#thre
 | 内容 | 修改位置 |
 | --- | --- |
 | DNS | `createCustomDns()` |
-| 策略组图标 | `KOSUZU_GROUP_ICONS`、`KOSUZU_SERVICES`、`KOSUZU_FLAG_IDS` |
+| 策略组图标 | `KOSUZU_GROUP_ICONS`、`KOSUZU_SERVICES`、`KOSUZU_FLAG_IDS`、`kosuzuRegionIcon()` |
 | 策略组候选与顺序 | `createKosuzuGroups()` |
 | 分流规则与规则源 | `createKosuzuRules()`、`createKosuzuProviders()` |
 | 国家识别与顺序 | `KOSUZU_REGIONS`、`KOSUZU_REGION_ORDER` |
