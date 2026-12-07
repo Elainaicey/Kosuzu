@@ -4,7 +4,7 @@
 
 ## 使用方法
 
-[Override.js 的 Raw 地址](https://raw.githubusercontent.com/Elainaicey/Kosuzu/main/mihomo/Override.js)。当前版本为 `1.0.1`。
+[Override.js 的 Raw 地址](https://raw.githubusercontent.com/Elainaicey/Kosuzu/main/mihomo/Override.js)。当前版本为 `1.0.2`。
 
 Clash Party / Sparkle 中，将此地址添加为远程 **JS 覆写**，并将其绑定到当前订阅；更新覆写后重新应用该订阅。只更新 GitHub 文件不会自动改变已经生成的订阅 YAML。
 
@@ -63,20 +63,19 @@ GPT 和 Claude 分别使用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCu
 
 Steam 国内 CDN（`steam@cn`）和上游 `SteamFix` 优先走 DIRECT，其余 `steam` 域名进入 Steam 组。Xbox 使用独立规则。域名分流不等同于游戏加速器。
 
-Emby 域名优先于厂商及通用 CDN 规则，IP 规则仍区分域名与地址并保持 `no-resolve`。TikTok 同时使用 `powerfullz/override-rules` 的补充规则和 GeoSite 的 `tiktok` 分类。具体业务优先于静态 CDN，CDN 位于 GFWList 之前。
+Emby 域名优先于厂商及通用 CDN 规则，IP 规则仍区分域名与地址并保持 `no-resolve`。TikTok 同时使用 `powerfullz/override-rules` 的补充规则和 GeoSite 的 `tiktok` 分类。具体业务优先于静态 CDN；CDN 之后使用 `GEOSITE,gfw`，命中后仍走「选择代理」。国内直连兜底仍使用原有的 `GEOIP,cn`，未新增国内域名直连规则。
 
 实际引用的规则来源如下，表中未列出的库没有直接接入：
 
 | 来源 | 使用内容 |
 | --- | --- |
-| MetaCubeX/meta-rules-dat | GeoSite、GeoIP：服务分类、国内与私有 IP；DNS 的国内域名分类 |
+| MetaCubeX/meta-rules-dat | GeoSite、GeoIP：服务分类、GFW 域名、国内与私有 IP；DNS 的国内域名分类 |
 | powerfullz/override-rules | TikTok、EHentai、Weibo、SteamFix、FCM、AdditionalFilter、AdditionalCDNResources |
 | SukkaW/Surge | Clash 格式的搜狗输入法、域名 CDN、非 IP CDN 规则 |
 | 666OS/rules | Emby 域名与 IP 规则 |
-| 217heidai/adblockfilters | Mihomo Lite 广告过滤 |
-| Loyalsoldier/clash-rules | GFWList |
+| 217heidai/adblockfilters | `dist` 发布分支的 Mihomo Lite MRS 广告过滤 |
 
-HTTP 规则集的更新间隔为 24 小时；Geo 数据自动更新由客户端设置控制。规则内容更新不会改变策略组或手动选择方式。
+HTTP 规则集和 GEO 数据的自动更新间隔均为 24 小时。从旧版升级时，如果客户端还在使用缓存的 GEO 数据，可在重新应用覆写前手动更新一次。GFW 域名已并入 GEO 数据，单独的 GFWList 不再下载。规则内容更新不会改变策略组或手动选择方式。
 
 自定义 DNS 完整保存在 `Override.js` 的 `createCustomDns()` 中，不继承输入配置的 DNS；保持 fake-ip 和 `dns.ipv6: false`。TUN 独立控制。
 

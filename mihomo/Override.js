@@ -1,6 +1,6 @@
 /**
  * Kosuzu · Mihomo 配置覆写
- * 版本：1.0.1
+ * 版本：1.0.2
  *
  * 所有策略组均为 select；由用户选择并保存节点。
  * 直接修改本文件中的策略、地区和 DNS 配置。
@@ -304,9 +304,9 @@ function createKosuzuProviders() {
   return {
     ADBlock: createKosuzuProvider(
       "domain",
-      "yaml",
-      "https://cdn.jsdelivr.net/gh/217heidai/adblockfilters@main/rules/adblockmihomolite.yaml",
-      "ADBlock.yaml",
+      "mrs",
+      "https://raw.githubusercontent.com/217heidai/adblockfilters/dist/adblockmihomolite.mrs",
+      "ADBlock.mrs",
     ),
     AdditionalFilter: text("AdditionalFilter"),
     SogouInput: createKosuzuProvider(
@@ -333,12 +333,6 @@ function createKosuzuProviders() {
       "CDNResources.txt",
     ),
     AdditionalCDNResources: text("AdditionalCDNResources"),
-    GFWList: createKosuzuProvider(
-      "domain",
-      "yaml",
-      "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt",
-      "GFWList.yaml",
-    ),
     SUPPLEMENT_Emby: createKosuzuProvider(
       "domain",
       "mrs",
@@ -409,7 +403,7 @@ function createKosuzuRules(options) {
     "RULE-SET,StaticResources,选择代理",
     "RULE-SET,CDNResources,选择代理",
     "RULE-SET,AdditionalCDNResources,选择代理",
-    "RULE-SET,GFWList,选择代理",
+    "GEOSITE,gfw,选择代理",
     "GEOIP,cn,DIRECT",
     "MATCH,Final",
   ];
@@ -674,6 +668,8 @@ function createKosuzuRuntime(options) {
       mtu: 1500,
     },
     "geodata-mode": true,
+    "geo-auto-update": true,
+    "geo-update-interval": 24,
     "geox-url": {
       geoip: `${geoBase}/geoip.dat`,
       geosite: `${geoBase}/geosite.dat`,
